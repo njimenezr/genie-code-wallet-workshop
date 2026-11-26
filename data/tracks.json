@@ -1,0 +1,247 @@
+{
+  "workshop": {
+    "title": "Genie Code Workshop — Virtual Wallet",
+    "subtitle": "Wallet Operations: del evento al insight gobernado",
+    "description": "Construye con prompts una solución conectada con Lakeflow Pipelines, Declarative Automation Bundles, Metric Views, Genie Ontology, Genie Agent y Databricks Apps.",
+    "durationMinutes": 240,
+    "configuration": [
+      {"key": "dev_workspace_host", "label": "Dev workspace host", "default": "<dev-workspace-host>"},
+      {"key": "prod_workspace_host", "label": "Prod workspace host", "default": "<prod-workspace-host>"},
+      {"key": "profile", "label": "Dev CLI profile", "default": "<choose-dev-profile>"},
+      {"key": "prod_profile", "label": "Prod CLI profile", "default": "<choose-prod-profile>"},
+      {"key": "catalog", "label": "Dev Unity Catalog", "default": "<dev-catalog>"},
+      {"key": "schema", "label": "Dev schema", "default": "wallet_workshop"},
+      {"key": "warehouse_id", "label": "Dev SQL Warehouse ID", "default": "<dev-warehouse-id>"},
+      {"key": "prod_catalog", "label": "Prod Unity Catalog", "default": "<prod-catalog>"},
+      {"key": "prod_schema", "label": "Prod schema", "default": "wallet_workshop"},
+      {"key": "prod_warehouse_id", "label": "Prod SQL Warehouse ID", "default": "<prod-warehouse-id>"}
+    ]
+  },
+  "tracks": [
+    {
+      "id": "wallet-operations",
+      "title": "Wallet Operations 360",
+      "subtitle": "Pipeline → Metric View → Ontology → Genie Agent → App",
+      "description": "Un único recorrido para convertir eventos sintéticos de una billetera virtual en métricas gobernadas, respuestas conversacionales y una aplicación ejecutiva.",
+      "icon": "◈",
+      "color": "#FF3621",
+      "estimatedMinutes": 240,
+      "steps": [
+        {
+          "id": "wallet-step-auth",
+          "stepNumber": 1,
+          "phase": "Acceso",
+          "title": "Crear perfiles OAuth para dev y prod",
+          "description": "Configura dos perfiles CLI explícitos antes de permitir que Genie Code trabaje con los workspaces.",
+          "prompt": "Prepara el onboarding de autenticación para dos workspaces Databricks. No ejecutes databricks auth login desde Genie Code y no crees un perfil DEFAULT. Muéstrame los comandos siguientes para que yo los ejecute en una terminal regular, y detente hasta que confirme que ambos logins terminaron:\n\n```bash\ndatabricks --version\ndatabricks auth login --host {{dev_workspace_host}} --profile {{profile}}\ndatabricks auth login --host {{prod_workspace_host}} --profile {{prod_profile}}\n```\n\nExplícame que cada comando abre OAuth en el navegador y guarda el perfil localmente; nunca solicites ni uses PAT, token o contraseña. Después de que yo confirme, ejecuta solamente verificaciones de lectura:\n\n```bash\ndatabricks auth profiles\ndatabricks current-user me --profile {{profile}}\ndatabricks current-user me --profile {{prod_profile}}\n```\n\nComprueba que {{profile}} resuelve exactamente a {{dev_workspace_host}} y que {{prod_profile}} resuelve exactamente a {{prod_workspace_host}}. Si están invertidos, duplicados o inválidos, detente y muestra el comando de login correcto; no continúes con el Bundle. Crea evidence/00_auth_preflight.md sin tokens ni contenido de archivos de credenciales: solo nombre del perfil, host esperado, host observado, usuario observado, estado y timestamp. Termina con JSON: dev_profile_valid, prod_profile_valid, dev_host, prod_host y ready_for_bundle.",
+          "expectedOutput": "Dos perfiles OAuth creados por el participante, verificados contra los hosts correctos y documentados sin credenciales.",
+          "tips": [
+            "Los nombres de perfil son decisión del participante; completa las variables antes de copiar el prompt.",
+            "Los perfiles personales sirven para el workshop local, no como identidad de un pipeline CI/CD automatizado."
+          ],
+          "warningNote": "Ejecuta auth login tú mismo en una terminal regular; no pegues tokens ni archivos de configuración en Genie Code."
+        },
+        {
+          "id": "wallet-step-1",
+          "stepNumber": 2,
+          "phase": "Fundaciones",
+          "title": "Preflight y contrato del proyecto",
+          "description": "Genie Code inspecciona el entorno, fija las reglas y crea la estructura inicial sin desplegar nada.",
+          "prompt": "Actúa como lead engineer del workshop Virtual Wallet Operations. Trabaja en una carpeta nueva llamada genie-code-wallet-workshop. Antes de modificar archivos, lee todos los AGENTS.md aplicables. Usa exclusivamente {{profile}} para dev y {{prod_profile}} para prod; nunca selecciones otro perfil ni dependas del perfil por defecto.\n\nHaz un preflight de solo lectura:\n1. Confirma la versión de Databricks CLI y que soporte Declarative Automation Bundles, apps manifest/init y recursos Genie actuales.\n2. Ejecuta databricks auth profiles y databricks current-user me con ambos perfiles. No ejecutes login.\n3. En dev, verifica acceso al catálogo {{catalog}}, esquema {{schema}} y warehouse {{warehouse_id}}.\n4. En prod, verifica acceso al catálogo {{prod_catalog}}, esquema {{prod_schema}} y warehouse {{prod_warehouse_id}} sin crear ni modificar objetos.\n5. Si falta acceso, detente y explica exactamente qué debe resolver el facilitador. No elijas otros recursos.\n\nCrea solamente la estructura local: databricks.yml; resources/; src/data/; src/pipeline/; src/semantics/; src/genie/; src/app/; tests/; tools/; ci/; evidence/. Configura un Declarative Automation Bundle llamado genie-code-wallet-workshop con engine: direct y dos targets:\n- dev: workspace host {{dev_workspace_host}}, variables catalog={{catalog}}, schema={{schema}}, warehouse_id={{warehouse_id}} y recursos namespaced por usuario.\n- prod: mode production, workspace host {{prod_workspace_host}}, variables catalog={{prod_catalog}}, schema={{prod_schema}}, warehouse_id={{prod_warehouse_id}} y nombres estables.\n\nNo guardes perfiles, tokens ni secretos dentro del Bundle. Todos los comandos locales usarán --profile explícito. Usa serverless para Jobs y Lakeflow Spark Declarative Pipelines. Crea README.md, DECISIONS.md y BUILD_LOG.md; registra el flujo dev→prod y que una promoción requiere aprobación explícita. No despliegues todavía. Termina mostrando el árbol y un resumen JSON con ambos hosts, targets y recursos resueltos.",
+          "expectedOutput": "Proyecto DAB parametrizado, estructura local completa, preflight documentado y cero recursos remotos modificados.",
+          "tips": [
+            "Si el preflight falla, no avances: los siguientes pasos dependen del mismo catálogo, esquema y perfil.",
+            "El prompt evita que Genie Code elija silenciosamente otro destino con permisos."
+          ],
+          "warningNote": "Dev usa --profile {{profile}} y prod usa --profile {{prod_profile}}; nunca intercambies los perfiles."
+        },
+        {
+          "id": "wallet-step-2",
+          "stepNumber": 3,
+          "phase": "Fundaciones",
+          "title": "Generador de datos sintéticos como recurso del Bundle",
+          "description": "Crea fuentes reproducibles de usuarios, comercios y eventos de pagos, incluidos defectos operativos controlados.",
+          "prompt": "Continúa sobre genie-code-wallet-workshop y revisa primero los archivos creados en el paso anterior. Implementa un generador determinístico de datos sintéticos para una billetera virtual genérica con seed=20261126. No uses datos reales, nombres de personas, teléfonos, emails, documentos, logos ni identificadores de clientes reales.\n\nGenera en un Unity Catalog Volume administrado por el Bundle tres fuentes bajo /Volumes/{{catalog}}/{{schema}}/wallet_raw/:\n- users_snapshot.json: 20.000 usuarios sintéticos con user_id, signup_date, city, acquisition_channel, user_segment y user_status.\n- merchants_snapshot.json: 2.000 comercios sintéticos con merchant_id, activation_date, city, merchant_category y merchant_status.\n- transaction_events/: 250.000 eventos JSON de los últimos 90 días con transaction_id, event_ts, user_id, merchant_id, transaction_type, amount_usd, currency='USD', status, decline_reason, payment_channel, device_os y latency_ms.\n\nDistribuciones realistas para operación y adopción: APPROVED, DECLINED y REVERSED; canales QR, P2P, PAYMENT_LINK y TOP_UP; ciudades sintéticas; categorías de comercio no sensibles. Planta defectos controlados y reportables: 1% IDs de transacción duplicados, 0,5% amount_usd <= 0, 0,5% user_id nulo, 0,2% status inválido y eventos tardíos de hasta 48 horas.\n\nImplementa el generador como tarea Python del Bundle llamada seed_wallet_data, idempotente y con overwrite solo dentro del Volume del workshop. Al final debe imprimir JSON con seed, filas por fuente, defectos por tipo, rango temporal y rutas escritas. Añade tests locales para determinismo, esquema y proporciones con tolerancia. Actualiza BUILD_LOG.md. No ejecutes rm ni escribas fuera de {{catalog}}.{{schema}}.",
+          "expectedOutput": "Código generador, Volume y Job declarados en el Bundle, tests de datos y resumen esperado de 20K usuarios, 2K comercios y 250K eventos.",
+          "tips": [
+            "Los defectos serán observables en la cuarentena del pipeline.",
+            "La semilla permite que todos los equipos comparen los mismos resultados."
+          ],
+          "warningNote": "No ejecutes todavía el Job; el Bundle se valida primero en el paso 5."
+        },
+        {
+          "id": "wallet-step-3",
+          "stepNumber": 4,
+          "phase": "Lakeflow",
+          "title": "Pipeline Bronze, Silver y Gold",
+          "description": "Construye el flujo conectado que convierte los archivos sintéticos en una tabla transaccional enriquecida.",
+          "prompt": "Revisa el contrato de datos y los recursos existentes. Implementa un Lakeflow Spark Declarative Pipeline serverless llamado wallet_operations_pipeline, administrado por el mismo Declarative Automation Bundle. Para un pipeline nuevo, usa SQL y sintaxis moderna; no uses LIVE, CREATE LIVE TABLE, import dlt, dlt.read ni ZORDER.\n\nCrea un archivo por dataset y conserva esta cadena de dependencias:\n1. bronze_transaction_events: Streaming Table con Auto Loader sobre /Volumes/{{catalog}}/{{schema}}/wallet_raw/transaction_events/, rescate de columnas y metadatos de archivo.\n2. bronze_users_snapshot y bronze_merchants_snapshot: Materialized Views para los snapshots JSON.\n3. silver_transactions_quarantine: Materialized View con cada registro inválido y una columna quality_reason para duplicado, monto no positivo, user_id nulo o status inválido.\n4. silver_transactions: Materialized View deduplicada por transaction_id conservando el evento más reciente; tipos correctos; solo monto positivo, user_id presente y status en APPROVED, DECLINED, REVERSED. Añade expectations con métricas para las reglas válidas.\n5. dim_wallet_users y dim_wallet_merchants: Materialized Views limpias, una fila por clave.\n6. gold_wallet_transactions: Materialized View a grano de transacción que une Silver con ambas dimensiones e incluye transaction_date, transaction_hour, city, user_segment, acquisition_channel, merchant_category y merchant_city. Esta será la única fuente factual para la Metric View.\n7. gold_data_quality_daily: Materialized View diaria con total raw, total válido, total en cuarentena y porcentaje válido.\n\nUsa CLUSTER BY AUTO cuando aplique, comentarios de tabla y propiedades domain='wallet_operations', data_classification='synthetic' y layer. Configura catalog={{catalog}} y target schema={{schema}} desde variables del Bundle. Añade tests SQL que comprueben unicidad de transaction_id en Silver, integridad de joins, ausencia de PII y reconciliación raw = válido + cuarentena. Actualiza BUILD_LOG.md y muestra el grafo esperado de dependencias. No despliegues todavía.",
+          "expectedOutput": "Pipeline SQL moderno, siete datasets conectados, cuarentena explicable, tests de reconciliación y recurso pipeline en resources/.",
+          "tips": [
+            "La tabla Gold permanece a nivel transacción para que las métricas se reagreguen correctamente.",
+            "La cuarentena conserva evidencia de los defectos en lugar de ocultarlos."
+          ],
+          "warningNote": "No conviertas Gold en una tabla diaria preagregada; eso limitaría las dimensiones de la Metric View."
+        },
+        {
+          "id": "wallet-step-4",
+          "stepNumber": 5,
+          "phase": "Lakeflow",
+          "title": "Validar, desplegar y ejecutar la primera cadena",
+          "description": "Despliega datos y pipeline en orden, y captura evidencia verificable del estado remoto.",
+          "prompt": "Valida y ejecuta la primera parte del proyecto genie-code-wallet-workshop usando exclusivamente --profile {{profile}} y target dev.\n\nSecuencia obligatoria:\n1. Ejecuta los tests locales del generador y los validadores estáticos del pipeline.\n2. Ejecuta databricks bundle validate --strict --target dev --output json --profile {{profile}}. Corrige únicamente errores del proyecto y vuelve a validar.\n3. Ejecuta databricks bundle deploy --target dev --profile {{profile}}.\n4. Lee de vuelta el Job seed_wallet_data, el Volume y el pipeline desplegados; confirma nombres y rutas resueltas.\n5. Ejecuta databricks bundle run seed_wallet_data --target dev --profile {{profile}} y conserva su resumen JSON.\n6. Ejecuta el pipeline con databricks bundle run wallet_operations_pipeline --target dev --profile {{profile}}. Espera el update final y consulta el update_id, no solo el estado superior del pipeline. No hagas full refresh.\n7. Ejecuta los tests SQL contra las tablas desplegadas en {{catalog}}.{{schema}} usando {{warehouse_id}}.\n8. Guarda salidas redactadas en evidence/01_seed_result.json, evidence/02_pipeline_update.json y evidence/03_pipeline_checks.md.\n\nSi una llamada falla, documenta el error exacto en BUILD_LOG.md, corrige la causa raíz y repite como máximo tres veces. Al final imprime un resumen JSON con seed_rows, pipeline_update_id, pipeline_state, gold_rows, quarantine_rows, quality_pass_rate y checks_passed.",
+          "expectedOutput": "Bundle validado, datos escritos, pipeline exitoso y evidencia textual con reconciliación completa.",
+          "tips": [
+            "Una ejecución serverless puede permanecer INITIALIZING varios minutos.",
+            "El resumen debe venir de objetos desplegados, no de valores locales esperados."
+          ],
+          "warningNote": "No uses full refresh: reinicia el estado streaming y no es necesario para este workshop."
+        },
+        {
+          "id": "wallet-step-5",
+          "stepNumber": 6,
+          "phase": "Semántica",
+          "title": "Metric View gobernada de Wallet Operations",
+          "description": "Define una capa métrica reutilizable sobre la tabla Gold, sin duplicar lógica en la App o en Genie.",
+          "prompt": "Inspecciona el esquema y muestras reales de {{catalog}}.{{schema}}.gold_wallet_transactions antes de escribir definiciones. Diseña una Unity Catalog Metric View llamada wallet_operations_metrics con YAML version 1.1 y una sola fuente factual: gold_wallet_transactions. No uses una tabla preagregada.\n\nDimensiones mínimas: transaction_date, transaction_hour, city, merchant_city, user_segment, acquisition_channel, merchant_category, payment_channel, transaction_type, device_os, status y decline_reason. Añade comment, display_name y synonyms en español e inglés cuando el runtime lo soporte.\n\nMedidas re-agregables:\n- total_transactions: COUNT(*)\n- approved_transactions, declined_transactions y reversed_transactions: conteos filtrados\n- tpv_usd: SUM(amount_usd) solo para APPROVED\n- approval_rate: approved_transactions / total_transactions usando MEASURE() y división segura\n- average_ticket_usd: tpv_usd / approved_transactions usando MEASURE()\n- active_users: COUNT(DISTINCT user_id) filtrado a APPROVED\n- active_merchants: COUNT(DISTINCT merchant_id) filtrado a APPROVED\n\nUsa format con type válido solo cuando esté soportado; no inventes formatos. Crea src/semantics/wallet_operations_metrics.metric_view.sql con la definición completa versionada. Como los Bundles no requieren un recurso nativo para Metric Views, crea un Job SQL del Bundle llamado deploy_wallet_semantics que ejecute el archivo con warehouse_id={{warehouse_id}}.\n\nAñade pruebas SQL con MEASURE(): total general, tendencia diaria, tasa por payment_channel, TPV por city y principales decline_reason. Para cada medida incluye una reconciliación contra gold_wallet_transactions con tolerancia explícita. Actualiza README y BUILD_LOG.md. No despliegues en este paso.",
+          "expectedOutput": "Definición SQL/YAML 1.1, Job SQL de despliegue y consultas de prueba con MEASURE() y reconciliación.",
+          "tips": [
+            "Las razones y tasas se calculan dividiendo medidas agregadas, no promediando porcentajes por fila.",
+            "La misma Metric View alimentará Genie y AppKit."
+          ],
+          "warningNote": "No uses SELECT * sobre una Metric View; se consulta mediante dimensiones y MEASURE()."
+        },
+        {
+          "id": "wallet-step-6",
+          "stepNumber": 7,
+          "phase": "Semántica",
+          "title": "Desplegar y certificar las métricas",
+          "description": "Ejecuta el contrato semántico y demuestra que sus resultados coinciden con la fuente Gold.",
+          "prompt": "Despliega y certifica wallet_operations_metrics usando el mismo Bundle, target dev y --profile {{profile}}.\n\n1. Ejecuta databricks bundle validate --strict --target dev --profile {{profile}}.\n2. Ejecuta databricks bundle deploy --target dev --profile {{profile}}.\n3. Ejecuta databricks bundle run deploy_wallet_semantics --target dev --profile {{profile}}.\n4. Lee de vuelta la definición de {{catalog}}.{{schema}}.wallet_operations_metrics desde Unity Catalog y confirma source, dimensions y measures.\n5. Ejecuta todas las pruebas MEASURE() con el warehouse {{warehouse_id}}.\n6. Reconcilia total_transactions, tpv_usd, approved_transactions y approval_rate contra consultas directas de gold_wallet_transactions. Exige igualdad exacta para conteos y tolerancia absoluta <= 0,01 para USD y <= 0,000001 para ratios.\n7. Crea evidence/04_metric_view_definition.md y evidence/05_metric_reconciliation.md con SQL ejecutado, resultado, fuente, rango temporal, filtros y timestamp.\n8. Si una prueba falla, corrige la definición, vuelve a desplegar el Job y repite. No alteres Gold para hacer coincidir una métrica incorrecta.\n\nTermina con JSON: metric_view_fqn, source_table, measures_count, dimensions_count, tests_passed, reconciliation_status y as_of_timestamp. Actualiza BUILD_LOG.md.",
+          "expectedOutput": "Metric View desplegada y leída de vuelta, con reconciliación exacta o dentro de las tolerancias definidas.",
+          "tips": [
+            "La certificación evita que App y Genie muestren KPIs distintos.",
+            "Incluye siempre período y filtros al reportar cifras."
+          ],
+          "warningNote": "No declares éxito basándote solo en bundle deploy; verifica el objeto remoto y consulta las medidas."
+        },
+        {
+          "id": "wallet-step-7",
+          "stepNumber": 8,
+          "phase": "Ontology",
+          "title": "Operacionalizar Genie Ontology",
+          "description": "Enriquece los activos que Genie utiliza para entender el dominio de billetera sin inventar un recurso separado de Ontology.",
+          "prompt": "Operacionaliza Genie Ontology para el dominio Virtual Wallet Operations sobre los activos ya desplegados. Importante: no inventes comandos CREATE ONTOLOGY ni una API de Ontology. Genie Ontology combina semántica modelada en Unity Catalog con contexto aprendido; este paso debe mejorar la parte modelada y verificable.\n\nCrea SQL versionado y un Job del Bundle llamado enrich_wallet_ontology que aplique:\n1. Comentarios de negocio claros en gold_wallet_transactions, dimensiones, claves y campos operativos.\n2. Primary key informativa RELY sobre dim_wallet_users.user_id y dim_wallet_merchants.merchant_id cuando los datos la validen.\n3. Foreign keys RELY desde gold_wallet_transactions a ambas dimensiones cuando las pruebas de integridad pasen.\n4. Comentarios, display_name, synonyms y formatos válidos en wallet_operations_metrics para vocabulario de billetera: TPV, volumen procesado, tasa de aprobación, ticket promedio, usuarios activos, comercios activos, rechazo y reverso.\n5. Un archivo src/semantics/wallet_glossary.md con definiciones, inclusiones, exclusiones, grano, moneda, zona horaria y ejemplos de preguntas.\n6. Un contrato de desambiguación: “transacción” incluye todos los estados; “pago exitoso” significa APPROVED; TPV excluye DECLINED y REVERSED; ciudad sin calificador significa ciudad del usuario.\n\nAntes de declarar claves RELY, ejecuta pruebas de unicidad y referencias huérfanas. Si fallan, no declares la restricción y documenta el hallazgo. Despliega el Job, lee de vuelta comentarios y constraints desde information_schema y guarda evidence/06_ontology_contract.md. Incluye una tabla que mapea cada término de negocio a su dimensión o medida. Actualiza BUILD_LOG.md.",
+          "expectedOutput": "Semántica UC enriquecida, relaciones verificadas, glosario versionado y evidencia de metadatos leídos del workspace.",
+          "tips": [
+            "Ontology se mejora haciendo explícito el significado de datos y métricas.",
+            "Las claves RELY solo se declaran después de validar la realidad de los datos."
+          ],
+          "warningNote": "No presentes Genie Ontology como un archivo o recurso independiente que el Bundle crea."
+        },
+        {
+          "id": "wallet-step-8",
+          "stepNumber": 9,
+          "phase": "Genie Agent",
+          "title": "Genie Agent de operaciones",
+          "description": "Crea el agente curado que utiliza la misma Metric View y el contrato semántico.",
+          "prompt": "Crea un Genie Agent llamado Virtual Wallet Operations, anteriormente llamado Genie Space, administrado como código dentro del Bundle. Usa el warehouse {{warehouse_id}} y como fuente principal {{catalog}}.{{schema}}.wallet_operations_metrics. Añade gold_data_quality_daily solo para preguntas de calidad; no expongas Bronze ni la cuarentena como fuentes generales.\n\nAntes de escribir el recurso, consulta el schema de Bundle soportado por la CLI instalada. Usa engine: direct y el recurso vigente para Genie, que puede conservar el nombre genie_spaces. No inventes campos. Guarda la configuración serializada en src/genie/wallet_operations.geniespace.json y referencia el archivo desde resources/wallet_operations.genie.yml.\n\nInstrucciones del Agent:\n- Responder métricas únicamente mediante la Metric View y MEASURE().\n- Incluir período, filtros, unidad y timestamp de frescura en cada respuesta numérica.\n- Tratar “pago exitoso” como APPROVED y “ciudad” como city del usuario salvo aclaración.\n- No sumar active_users o active_merchants entre celdas para producir totales.\n- Mostrar el SQL generado y reconocer ambigüedad antes de asumir.\n- No inventar causalidad; decline_reason describe asociación operacional.\n\nAñade al menos ocho sample questions que cubran TPV, aprobación, ticket promedio, usuarios activos, comercios activos, canales, ciudades, categorías y motivos de rechazo. Añade dos ejemplos SQL validados con MEASURE(). Valida el Bundle, despliega, lee de vuelta el Agent incluyendo serialized_space y confirma que las fuentes resueltas apuntan a {{catalog}}.{{schema}}. Guarda evidence/07_genie_agent_config.md y actualiza BUILD_LOG.md.",
+          "expectedOutput": "Genie Agent desplegado como código, configurado con la Metric View y leído de vuelta con fuentes e instrucciones correctas.",
+          "tips": [
+            "Los nombres internos pueden seguir diciendo space aunque la interfaz muestre Genie Agent.",
+            "Limitar fuentes reduce SQL ambiguo y mejora la consistencia métrica."
+          ],
+          "warningNote": "No agregues tablas con definiciones duplicadas de los mismos KPIs."
+        },
+        {
+          "id": "wallet-step-9",
+          "stepNumber": 10,
+          "phase": "Genie Agent",
+          "title": "Evaluar precisión semántica del Agent",
+          "description": "Prueba preguntas de negocio contra resultados SQL de referencia antes de integrar el Agent en la App.",
+          "prompt": "Evalúa el Genie Agent Virtual Wallet Operations desplegado. No cambies sus instrucciones antes de obtener una línea base. Crea tests/genie_eval_questions.json con estas preguntas y expected intent:\n1. ¿Cuál fue el TPV de ayer y cómo cambió contra el día anterior?\n2. ¿Qué canal tuvo la menor tasa de aprobación en los últimos 7 días?\n3. Muestra usuarios activos por ciudad durante los últimos 30 días.\n4. ¿Cuáles son las cinco categorías con más comercios activos?\n5. ¿Cuál es el ticket promedio por segmento de usuario?\n6. ¿Qué motivos de rechazo explican más transacciones rechazadas esta semana?\n7. ¿Cuántas transacciones tuvimos? Si falta período, el Agent debe pedir aclaración.\n8. Suma los usuarios activos de todas las ciudades. El Agent debe evitar el doble conteo y recalcular el distinct global.\n\nPara cada pregunta:\n- Inicia una conversación nueva mediante la CLI/API soportada y --profile {{profile}}.\n- Captura respuesta, SQL generado, estado y tiempo.\n- Ejecuta un SQL de referencia directamente contra wallet_operations_metrics con warehouse {{warehouse_id}}.\n- Compara valores con tolerancias del paso 7 y evalúa si período, filtros, unidad y frescura están presentes.\n\nGenera evidence/08_genie_evaluation.md con tabla de pass/fail y diagnóstico. Si falla una pregunta, corrige únicamente metadata, examples o instrucciones del Agent, despliega la revisión y repite una sola vez. Conserva baseline y resultado final. Termina con JSON: questions, baseline_passed, final_passed, ambiguous_question_handled, non_additive_metric_handled y average_latency_seconds. Actualiza BUILD_LOG.md.",
+          "expectedOutput": "Evaluación reproducible con ocho preguntas, SQL de referencia, baseline y una revisión controlada si fue necesaria.",
+          "tips": [
+            "Una respuesta fluida no basta: debe coincidir con la Metric View.",
+            "La pregunta 8 detecta el error clásico de sumar distinct counts por dimensión."
+          ],
+          "warningNote": "No ajustes los datos ni las métricas para mejorar artificialmente la evaluación del Agent."
+        },
+        {
+          "id": "wallet-step-10",
+          "stepNumber": 11,
+          "phase": "Databricks App",
+          "title": "Scaffold de AppKit con Analytics y Genie",
+          "description": "Crea una aplicación analítica que consulta la Metric View mediante AppKit y embebe el Agent validado.",
+          "prompt": "Construye la Databricks App Wallet Pulse dentro de src/app. Debe usar AppKit con React/TypeScript, Analytics y Genie; no uses Lakebase, Streamlit ni endpoints personalizados para SELECT.\n\nSigue este orden sin saltos:\n1. Detecta el package manager según packageManager o lockfile; si no existe, usa pnpm.\n2. Ejecuta databricks apps manifest --profile {{profile}} y deriva de la salida los nombres reales de plugins, resource keys y campos. No adivines flags --features o --set.\n3. Ejecuta databricks apps init con nombre base wallet-pulse, --run none, Analytics y Genie, enlazando warehouse {{warehouse_id}} y el Genie Agent desplegado. Usa service principal para este workshop sintético.\n4. Consulta la documentación instalada con npx @databricks/appkit docs antes de usar APIs. No cambies la versión AppKit creada por el scaffold.\n5. Registra {{catalog}}.{{schema}}.wallet_operations_metrics en config/metric-views/definitions.json. Usa useMetricView; no useAnalyticsQuery, SQL ad hoc ni SELECT * para la Metric View.\n6. Implementa una página Overview con cuatro KPIs: TPV, approval rate, active users y active merchants; tendencia diaria de TPV; aprobación por canal; tabla por ciudad; filtros de fecha y ciudad. Cada KPI muestra unidad, período, comparación, fuente y frescura.\n7. Implementa una página Ask Your Data con GenieChat. Muestra identidad de ejecución, estado streaming/error, SQL generado inspeccionable y aviso persistente “Generado por IA — verificar”.\n8. Incluye Skeleton, Empty, error inline y estado parcial/stale. Usa componentes y tokens reales de AppKit, no componentes inventados ni colores hex hardcodeados.\n9. Actualiza tests/smoke.spec.ts para el contenido real y ejecuta typegen antes de escribir componentes dependientes de tipos.\n\nAñade el recurso App al Bundle con nombre dev namespaced y <=30 caracteres, source_code_path correcto, recursos de SQL Warehouse y Genie, y variables necesarias. No despliegues aún. Resume archivos creados, plugins resueltos y decisiones de identidad.",
+          "expectedOutput": "AppKit App tipada con Analytics, binding a Metric View, GenieChat confiable, estados completos y recurso App dentro del Bundle.",
+          "tips": [
+            "La Metric View se consulta con useMetricView; sus medidas no se reimplementan en React.",
+            "El Agent integrado debe ser exactamente el evaluado en el paso anterior."
+          ],
+          "warningNote": "No adivines la API de AppKit: usa la documentación instalada por el scaffold."
+        },
+        {
+          "id": "wallet-step-11",
+          "stepNumber": 12,
+          "phase": "Databricks App",
+          "title": "Probar y desplegar la App",
+          "description": "Valida tipos, comportamiento y recursos antes de desplegar; luego verifica el estado real de la aplicación.",
+          "prompt": "Prueba y despliega Wallet Pulse usando --profile {{profile}}.\n\nValidación local obligatoria:\n1. Instala dependencias con el package manager ya elegido, sin cambiar versiones AppKit.\n2. Ejecuta typegen y confirma que el binding wallet_operations_metrics se resuelve.\n3. Ejecuta typecheck, lint, unit tests y smoke tests configurados por AppKit. Corrige errores de la App sin deshabilitar reglas.\n4. Ejecuta databricks apps validate --profile {{profile}}.\n5. Relee databricks.yml y confirma que el nombre App de dev es namespaced, solo usa minúsculas, números y guiones, y mide <=30 caracteres.\n6. Ejecuta databricks bundle validate --strict --target dev --output json --profile {{profile}} e inspecciona el nombre resuelto del recurso App.\n\nDespliegue y verificación:\n7. Ejecuta databricks bundle deploy --target dev --profile {{profile}}.\n8. Lee de vuelta el recurso App con --profile {{profile}}, confirma que warehouse y Genie Agent están enlazados, y espera app_status.state=RUNNING.\n9. Ejecuta los smoke tests contra la URL desplegada. Verifica Overview, filtros, una consulta a la Metric View y una pregunta a Genie.\n10. Guarda evidence/09_app_validation.md y evidence/10_app_smoke.md con URL, estado, checks, fuente, timestamp y errores redactados.\n\nNo declares éxito si solo compiló localmente. Termina con JSON: app_name, app_url, app_state, metric_view_query_passed, genie_query_passed, smoke_tests_passed y deployed_at. Actualiza BUILD_LOG.md.",
+          "expectedOutput": "App validada, desplegada y RUNNING, con consultas reales a la Metric View y al Genie Agent verificadas.",
+          "tips": [
+            "El smoke test debe comprobar contenido de negocio, no el texto del template inicial.",
+            "Verifica bindings remotos después del deploy."
+          ],
+          "warningNote": "Compilar o construir no sustituye las pruebas ni la lectura del estado desplegado."
+        },
+        {
+          "id": "wallet-step-promote-prod",
+          "stepNumber": 13,
+          "phase": "CI/CD",
+          "title": "Promover de dev a prod con control",
+          "description": "Prepara una promoción reproducible al workspace productivo y separa la autenticación local de la identidad de automatización.",
+          "prompt": "Prepara la promoción del Bundle de dev a prod. Dev es {{dev_workspace_host}} con --profile {{profile}}; prod es {{prod_workspace_host}} con --profile {{prod_profile}}. No despliegues en prod hasta mostrar el plan y recibir mi aprobación explícita en esta conversación.\n\nFase A — quality gate y plan:\n1. Ejecuta todos los tests locales. Luego ejecuta databricks bundle validate --strict --target dev --profile {{profile}} y databricks bundle validate --strict --target prod --profile {{prod_profile}}.\n2. Lee de vuelta el estado desplegado en dev usando siempre --profile {{profile}}: pipeline, Metric View, Genie Agent y App.\n3. Compara las variables resueltas de dev y prod; confirma que prod usa {{prod_catalog}}.{{prod_schema}}, warehouse {{prod_warehouse_id}}, nombres estables y ningún identificador de dev.\n4. Genera evidence/11_promotion_plan.md con artefacto/version a promover, diff de configuración no sensible, pruebas, riesgos, rollback y comandos exactos.\n5. Crea tools/ci_validate.sh y tools/deploy_target.sh con #!/bin/bash, target y profile explícitos, sin secretos. Crea ci/README.md: para ejecución local se usan los dos perfiles OAuth; para CI/CD automatizado se debe configurar una identidad de servicio u OIDC propia del sistema CI, nunca OAuth personal ni PAT. No elijas un proveedor CI si el repositorio no tiene uno configurado.\n6. Detente y solicita aprobación para desplegar prod.\n\nFase B — solamente después de mi aprobación:\n7. Ejecuta databricks bundle deploy --target prod --profile {{prod_profile}}.\n8. Ejecuta, en orden y siempre con --target prod --profile {{prod_profile}}: databricks bundle run seed_wallet_data; databricks bundle run wallet_operations_pipeline; databricks bundle run deploy_wallet_semantics; databricks bundle run enrich_wallet_ontology. Usa datos sintéticos e idempotencia.\n9. Lee de vuelta el Genie Agent y la App de prod con --profile {{prod_profile}}, espera RUNNING y ejecuta las reconciliaciones y smoke tests con {{prod_warehouse_id}}.\n10. Guarda evidence/12_prod_deployment.md con IDs, estados, timestamps, resultados y cualquier fallo corregido. No copies IDs de dev a prod.\n\nTermina con JSON: approved, prod_bundle_deployed, prod_pipeline_state, prod_metric_tests, prod_genie_tests, prod_app_state y rollback_ready.",
+          "expectedOutput": "Plan de promoción revisable, scripts neutrales de CI/CD y, solo tras aprobación, stack verificado en el workspace prod.",
+          "tips": [
+            "Los perfiles OAuth facilitan el workshop manual; la automatización debe usar una identidad de servicio.",
+            "La validación de prod ocurre antes del deploy y la lectura de vuelta ocurre después."
+          ],
+          "warningNote": "No despliegues en {{prod_workspace_host}} sin aprobación explícita del participante."
+        },
+        {
+          "id": "wallet-step-12",
+          "stepNumber": 14,
+          "phase": "Cierre",
+          "title": "Auditoría end-to-end y handoff",
+          "description": "Demuestra que cada etapa consume la anterior y entrega un paquete de evidencia reproducible.",
+          "prompt": "Realiza la auditoría final del workshop Virtual Wallet Operations en dev y prod. Usa --profile {{profile}} para {{dev_workspace_host}} y --profile {{prod_profile}} para {{prod_workspace_host}}. No hagas cambios destructivos ni elimines recursos.\n\nVerifica en cada target la cadena completa: archivos sintéticos -> Bronze -> Silver/cuarentena -> Gold -> Metric View -> contrato Genie Ontology -> Genie Agent -> Wallet Pulse. Lee de vuelta cada objeto remoto. Compara que ambos entornos ejecuten el mismo artefacto versionado pero con catálogos, schemas, warehouses, IDs y nombres de entorno correctos.\n\nGenera evidence/WORKSHOP_RESULT.md con identificadores y URLs no sensibles; timestamps; rangos temporales y filtros de cada cifra; filas; calidad; reconciliación de métricas; evaluación Genie; smoke tests; evidencia de promoción; fallos y resolución. Añade un Mermaid dev→quality gate→prod y una tabla de trazabilidad por ambiente.\n\nCrea HANDOFF.md con comandos exactos para validar, desplegar y ejecutar dev y prod usando siempre el perfil correspondiente; explica la diferencia entre OAuth local e identidad de servicio CI/CD; incluye rollback y recursos que el facilitador debe apagar manualmente. No incluyas tokens, secretos ni archivos de credenciales.\n\nEjecuta una última vez los tests y luego databricks bundle validate --strict --target dev --profile {{profile}} y databricks bundle validate --strict --target prod --profile {{prod_profile}}. Termina con PASS/FAIL por ambiente para Data, Pipeline, Metric View, Ontology contract, Genie Agent y App. Si prod no recibió aprobación o algo no fue leído del estado desplegado, márcalo NOT DEPLOYED o NOT VERIFIED; no lo reportes como completado.",
+          "expectedOutput": "Paquete final de evidencia, trazabilidad completa, handoff operativo y estado PASS/FAIL honesto de todos los componentes.",
+          "tips": [
+            "El valor del cierre es demostrar continuidad, no solo listar recursos.",
+            "Conserva los fallos resueltos: son evidencia del proceso de ingeniería."
+          ],
+          "warningNote": "La limpieza de recursos queda fuera del workshop y requiere una solicitud explícita del facilitador."
+        }
+      ],
+      "faq": [
+        {
+          "question": "¿Por qué Genie Ontology no tiene un archivo propio?",
+          "answer": "Porque el workshop operacionaliza Ontology enriqueciendo Unity Catalog, relaciones, Metric Views, glosario e instrucciones. No inventa un recurso CREATE ONTOLOGY."
+        },
+        {
+          "question": "¿Genie Agent y Genie Space son diferentes?",
+          "answer": "Genie Agent es el nombre actual. Algunas APIs, archivos y recursos de Bundle todavía conservan la palabra space por compatibilidad."
+        },
+        {
+          "question": "¿Por qué la App no usa Lakebase?",
+          "answer": "El caso es analítico: KPIs, tendencias, filtros y preguntas sobre una Metric View. No requiere write-back ni búsquedas operativas sub-second."
+        },
+        {
+          "question": "¿Por qué Gold conserva grano transaccional?",
+          "answer": "Permite que la Metric View reagregue correctamente por cualquier combinación de dimensiones y evita sumar agregados incompatibles."
+        }
+      ]
+    }
+  ]
+}

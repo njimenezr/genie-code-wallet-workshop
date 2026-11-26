@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genie Code Workshop — Virtual Wallet</title>
+  <style>
+    :root {
+      --lava: #ff3621;
+      --navy: #0b2026;
+      --ink: #17252a;
+      --muted: #647277;
+      --canvas: #f9f7f4;
+      --card: #ffffff;
+      --line: #dedbd6;
+      --soft: #f1efeb;
+      --success: #13795b;
+      --warning: #9a5b00;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "DM Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(249, 247, 244, .96);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--lava);
+      font-weight: 800;
+    }
+    .brand-title { font-weight: 750; letter-spacing: -.02em; }
+    .brand-subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .ghost-button, .primary-button, .copy-button, .nav-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+    }
+    a.ghost-button { display: inline-block; text-decoration: none; }
+    .ghost-button { background: var(--soft); color: var(--navy); }
+    .primary-button, .copy-button { background: var(--lava); color: white; }
+    .main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+    .hero {
+      border-radius: 24px;
+      padding: 36px;
+      color: white;
+      background:
+        radial-gradient(circle at 92% 12%, rgba(255, 255, 255, .22), transparent 24%),
+        linear-gradient(130deg, var(--navy), #153c45);
+      box-shadow: 0 18px 48px rgba(11, 32, 38, .14);
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; opacity: .78; }
+    h1 { margin: 10px 0 12px; font-size: clamp(32px, 5vw, 58px); line-height: 1.02; letter-spacing: -.045em; max-width: 820px; }
+    .hero p { max-width: 760px; color: rgba(255, 255, 255, .82); font-size: 17px; line-height: 1.6; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .chip { border-radius: 999px; padding: 8px 12px; background: rgba(255, 255, 255, .1); font-size: 13px; }
+    .section-title { font-size: 24px; margin: 34px 0 16px; letter-spacing: -.025em; }
+    .journey {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .journey-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-height: 82px; }
+    .journey-item strong { display: block; color: var(--navy); font-size: 13px; }
+    .journey-item span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .track-card {
+      margin-top: 24px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: center;
+    }
+    .track-card h2 { margin: 4px 0 8px; font-size: 28px; letter-spacing: -.03em; }
+    .track-card p { margin: 0; color: var(--muted); max-width: 720px; line-height: 1.55; }
+    .config-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(430px, 100%);
+      z-index: 40;
+      padding: 24px;
+      overflow: auto;
+      background: var(--card);
+      box-shadow: -20px 0 50px rgba(11, 32, 38, .18);
+      transform: translateX(102%);
+      transition: transform .22s ease;
+    }
+    .config-panel.open { transform: translateX(0); }
+    .config-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .config-panel h2 { margin: 0; }
+    .config-panel p { color: var(--muted); line-height: 1.5; }
+    .field { display: grid; gap: 6px; margin: 16px 0; }
+    .field label { font-size: 13px; font-weight: 750; }
+    .field input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; color: var(--ink); }
+    .field input:focus { outline: 2px solid rgba(255, 54, 33, .2); border-color: var(--lava); }
+    .workshop-header { display: grid; gap: 16px; }
+    .workshop-title-row { display: flex; justify-content: space-between; gap: 18px; align-items: start; }
+    .workshop-title-row h1 { color: var(--navy); font-size: 36px; margin: 0 0 5px; }
+    .workshop-title-row p { color: var(--muted); margin: 0; }
+    .progress-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+    .progress-track { height: 7px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: var(--lava); transition: width .25s ease; }
+    .step-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
+    .step-tab { min-width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--muted); font-weight: 750; }
+    .step-tab.active { border-color: var(--lava); color: var(--lava); box-shadow: 0 0 0 2px rgba(255, 54, 33, .09); }
+    .step-tab.done { background: #e8f5f0; border-color: #b7ded0; color: var(--success); }
+    .step-card { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .phase { color: var(--lava); text-transform: uppercase; letter-spacing: .1em; font-size: 12px; font-weight: 850; }
+    .step-heading { display: flex; justify-content: space-between; gap: 20px; align-items: start; }
+    .step-heading h2 { margin: 7px 0 8px; font-size: 28px; letter-spacing: -.03em; }
+    .step-description { margin: 0; color: var(--muted); line-height: 1.55; }
+    .complete-label { display: flex; align-items: center; gap: 8px; color: var(--muted); white-space: nowrap; font-size: 13px; }
+    .warning { margin-top: 22px; border-left: 4px solid #e69b21; background: #fff7e8; color: var(--warning); border-radius: 8px; padding: 13px 14px; font-size: 13px; }
+    .prompt-head { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .prompt-head strong { color: var(--navy); }
+    .prompt-box {
+      margin: 10px 0 0;
+      padding: 20px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      border-radius: 12px;
+      background: #101c20;
+      color: #e8f0f2;
+      font: 13px/1.62 "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .expected { margin-top: 18px; border: 1px solid #b7ded0; background: #f0faf6; border-radius: 12px; padding: 16px; }
+    .expected strong { display: block; color: var(--success); margin-bottom: 5px; }
+    .tips { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .tips li { color: var(--muted); font-size: 13px; }
+    .tips li::before { content: "→"; color: var(--lava); font-weight: 800; margin-right: 8px; }
+    .step-nav { display: flex; justify-content: space-between; margin-top: 18px; gap: 12px; }
+    .nav-button { background: var(--card); border: 1px solid var(--line); color: var(--navy); }
+    .nav-button.next { background: var(--navy); color: white; border-color: var(--navy); }
+    .nav-button:disabled { opacity: .35; cursor: not-allowed; }
+    .faq { margin-top: 28px; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 9px; }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { color: var(--muted); line-height: 1.5; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 120px); padding: 11px 16px; border-radius: 999px; background: var(--navy); color: white; z-index: 80; transition: transform .2s ease; }
+    .toast.show { transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .journey { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .track-card { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 620px) {
+      .topbar-inner, .main { padding-left: 16px; padding-right: 16px; }
+      .hero { padding: 26px 22px; }
+      .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step-card { padding: 20px; }
+      .step-heading, .workshop-title-row { flex-direction: column; }
+      .complete-label { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">D</div>
+          <div>
+            <div class="brand-title">Virtual Wallet × Databricks</div>
+            <div class="brand-subtitle">Genie Code Workshop</div>
+          </div>
+        </div>
+        <button class="ghost-button" id="configButton">Configurar variables</button>
+      </div>
+    </header>
+
+    <main class="main" id="app" aria-live="polite"></main>
+
+    <aside class="config-panel" id="configPanel" aria-label="Configuración del workshop">
+      <div class="config-header">
+        <h2>Variables</h2>
+        <button class="ghost-button" id="closeConfig">Cerrar</button>
+      </div>
+      <p>Se guardan únicamente en este navegador y se sustituyen al copiar cada prompt.</p>
+      <div id="configFields"></div>
+      <button class="primary-button" id="saveConfig">Guardar configuración</button>
+    </aside>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script>
+    const state = {
+      workshop: null,
+      track: null,
+      view: "landing",
+      stepIndex: 0,
+      done: new Set(JSON.parse(localStorage.getItem("wallet-workshop-progress") || "[]")),
+      config: JSON.parse(localStorage.getItem("wallet-workshop-config") || "{}")
+    };
+
+    const app = document.getElementById("app");
+    const configPanel = document.getElementById("configPanel");
+    const toast = document.getElementById("toast");
+
+    function escapeHtml(value) {
+      const element = document.createElement("div");
+      element.textContent = value ?? "";
+      return element.innerHTML;
+    }
+
+    function escapeAttribute(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function resolvedPrompt(prompt) {
+      return state.workshop.configuration.reduce((result, field) => {
+        const value = state.config[field.key] || field.default;
+        return result.replaceAll(`{{${field.key}}}`, value);
+      }, prompt);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    async function copyPrompt(prompt) {
+      const value = resolvedPrompt(prompt);
+      try {
+        if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
+        await navigator.clipboard.writeText(value);
+        showToast("Prompt copiado");
+      } catch {
+        const textArea = document.createElement("textarea");
+        textArea.value = value;
+        textArea.setAttribute("readonly", "");
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.select();
+        const copied = document.execCommand("copy");
+        textArea.remove();
+        showToast(copied ? "Prompt copiado" : "Selecciona el texto manualmente");
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem("wallet-workshop-progress", JSON.stringify([...state.done]));
+    }
+
+    function toggleDone(stepId) {
+      if (state.done.has(stepId)) state.done.delete(stepId);
+      else state.done.add(stepId);
+      saveProgress();
+      renderTrack();
+    }
+
+    function renderLanding() {
+      state.view = "landing";
+      const journey = [
+        ["1", "Bundle + datos"],
+        ["2", "Lakeflow SDP"],
+        ["3", "Metric View"],
+        ["4", "Genie Ontology"],
+        ["5", "Genie Agent"],
+        ["6", "AppKit App"]
+      ].map(([number, label]) => `
+        <div class="journey-item"><strong>${number}</strong><span>${escapeHtml(label)}</span></div>
+      `).join("");
+
+      app.innerHTML = `
+        <section class="hero">
+          <div class="eyebrow">Wallet Operations 360</div>
+          <h1>${escapeHtml(state.workshop.title)}</h1>
+          <p>${escapeHtml(state.workshop.description)}</p>
+          <div class="hero-meta">
+            <span class="chip">${state.workshop.durationMinutes} minutos</span>
+            <span class="chip">${state.track.steps.length} prompts</span>
+            <span class="chip">Datos 100% sintéticos</span>
+          </div>
+        </section>
+        <h2 class="section-title">Una sola cadena de valor</h2>
+        <div class="journey">${journey}</div>
+        <section class="track-card">
+          <div>
+            <div class="eyebrow" style="color:var(--lava);opacity:1">Track único</div>
+            <h2>${escapeHtml(state.track.title)}</h2>
+            <p>${escapeHtml(state.track.description)}</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="ghost-button" id="downloadPromptsButton">Descargar solo prompts</button>
+            <button class="primary-button" id="startButton">Comenzar workshop</button>
+          </div>
+        </section>
+      `;
+      document.getElementById("startButton").addEventListener("click", () => {
+        state.view = "track";
+        renderTrack();
+      });
+      document.getElementById("downloadPromptsButton").addEventListener("click", downloadPrompts);
+    }
+
+    function renderTrack() {
+      const step = state.track.steps[state.stepIndex];
+      const completed = state.done.has(step.id);
+      const percent = Math.round((state.done.size / state.track.steps.length) * 100);
+      const tabs = state.track.steps.map((candidate, index) => {
+        const classes = ["step-tab"];
+        if (index === state.stepIndex) classes.push("active");
+        if (state.done.has(candidate.id)) classes.push("done");
+        return `<button class="${classes.join(" ")}" data-step="${index}" aria-label="Paso ${candidate.stepNumber}">${state.done.has(candidate.id) ? "✓" : candidate.stepNumber}</button>`;
+      }).join("");
+      const tips = step.tips.map(tip => `<li>${escapeHtml(tip)}</li>`).join("");
+      const faqs = state.track.faq.map(item => `
+        <details><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>
+      `).join("");
+
+      app.innerHTML = `
+        <section class="workshop-header">
+          <div class="workshop-title-row">
+            <div>
+              <h1>${escapeHtml(state.track.title)}</h1>
+              <p>${escapeHtml(state.track.subtitle)}</p>
+            </div>
+            <button class="ghost-button" id="backButton">← Inicio</button>
+          </div>
+          <div class="progress-meta"><span>Paso ${step.stepNumber} de ${state.track.steps.length}</span><strong>${percent}% completado</strong></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+          <div class="step-tabs">${tabs}</div>
+        </section>
+        <article class="step-card">
+          <div class="step-heading">
+            <div>
+              <div class="phase">${escapeHtml(step.phase)}</div>
+              <h2>${step.stepNumber}. ${escapeHtml(step.title)}</h2>
+              <p class="step-description">${escapeHtml(step.description)}</p>
+            </div>
+            <label class="complete-label"><input type="checkbox" id="completeCheck" ${completed ? "checked" : ""}> Marcar completado</label>
+          </div>
+          <div class="warning">${escapeHtml(step.warningNote)}</div>
+          <div class="prompt-head"><strong>Prompt para Genie Code</strong><button class="copy-button" id="copyButton">Copiar prompt</button></div>
+          <pre class="prompt-box">${escapeHtml(resolvedPrompt(step.prompt))}</pre>
+          <div class="expected"><strong>Resultado esperado</strong>${escapeHtml(step.expectedOutput)}</div>
+          <ul class="tips">${tips}</ul>
+        </article>
+        <nav class="step-nav">
+          <button class="nav-button" id="previousButton" ${state.stepIndex === 0 ? "disabled" : ""}>← Anterior</button>
+          <button class="nav-button next" id="nextButton" ${state.stepIndex === state.track.steps.length - 1 ? "disabled" : ""}>Siguiente →</button>
+        </nav>
+        <section class="faq"><h2 class="section-title">Preguntas frecuentes</h2>${faqs}</section>
+      `;
+
+      document.getElementById("backButton").addEventListener("click", renderLanding);
+      document.getElementById("copyButton").addEventListener("click", () => copyPrompt(step.prompt));
+      document.getElementById("completeCheck").addEventListener("change", () => toggleDone(step.id));
+      document.getElementById("previousButton").addEventListener("click", () => changeStep(state.stepIndex - 1));
+      document.getElementById("nextButton").addEventListener("click", () => changeStep(state.stepIndex + 1));
+      document.querySelectorAll("[data-step]").forEach(button => {
+        button.addEventListener("click", () => changeStep(Number(button.dataset.step)));
+      });
+    }
+
+    function changeStep(index) {
+      if (index < 0 || index >= state.track.steps.length) return;
+      state.stepIndex = index;
+      renderTrack();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderConfig() {
+      const fields = state.workshop.configuration.map(field => `
+        <div class="field">
+          <label for="config-${field.key}">${escapeHtml(field.label)}</label>
+          <input id="config-${field.key}" data-config-key="${field.key}" value="${escapeAttribute(state.config[field.key] || field.default)}">
+        </div>
+      `).join("");
+      document.getElementById("configFields").innerHTML = fields;
+    }
+
+    function saveConfig() {
+      document.querySelectorAll("[data-config-key]").forEach(input => {
+        state.config[input.dataset.configKey] = input.value.trim();
+      });
+      localStorage.setItem("wallet-workshop-config", JSON.stringify(state.config));
+      configPanel.classList.remove("open");
+      if (state.view === "track") renderTrack();
+      showToast("Configuración guardada");
+    }
+
+    function buildPromptsMarkdown() {
+      const lines = [
+        "# Genie Code Workshop — Virtual Wallet",
+        "",
+        "Reemplaza los tokens `{{...}}` antes de usar cada prompt.",
+        ""
+      ];
+      state.track.steps.forEach(step => {
+        lines.push(`## ${step.stepNumber}. ${step.title}`, "", resolvedPrompt(step.prompt), "", "---", "");
+      });
+      return lines.join("\n");
+    }
+
+    function downloadPrompts() {
+      const blob = new Blob([buildPromptsMarkdown()], { type: "text/markdown;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "genie-code-wallet-prompts.md";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+      showToast("Prompts descargados");
+    }
+
+    async function init() {
+      if (window.__WORKSHOP_DATA__) {
+        state.workshop = window.__WORKSHOP_DATA__.workshop;
+        state.track = window.__WORKSHOP_DATA__.tracks[0];
+      } else {
+        const [workshopResponse, tracksResponse] = await Promise.all([
+          fetch("/api/workshop"),
+          fetch("/api/tracks")
+        ]);
+        state.workshop = await workshopResponse.json();
+        const tracks = await tracksResponse.json();
+        const trackResponse = await fetch(`/api/tracks/${tracks[0].id}`);
+        state.track = await trackResponse.json();
+      }
+      renderConfig();
+      renderLanding();
+    }
+
+    document.getElementById("configButton").addEventListener("click", () => configPanel.classList.add("open"));
+    document.getElementById("closeConfig").addEventListener("click", () => configPanel.classList.remove("open"));
+    document.getElementById("saveConfig").addEventListener("click", saveConfig);
+
+    init().catch(error => {
+      app.innerHTML = `<div class="warning">No fue posible cargar el workshop: ${escapeHtml(error.message)}</div>`;
+    });
+  </script>
+</body>
+</html>

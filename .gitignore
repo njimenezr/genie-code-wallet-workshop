@@ -1,0 +1,12 @@
+.venv/
+.databricks/
+.env
+.env.*
+.databrickscfg
+*.pem
+*.key
+local-notes/
+__pycache__/
+*.pyc
+.DS_Store
+
